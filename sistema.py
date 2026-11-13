@@ -130,15 +130,36 @@ class SistemaMonitoreo:
     # ------------------------------------------------------------------
     # Registros básicos
     # ------------------------------------------------------------------
-    def registrar_zona(self, nombre, tipo):
-        # Artículo 5: solo existen tres tipos de zona
+    def registrar_zona(self, nombre, tipo, padre=None):
+        # Artículo 5: solo existen tres tipos de zona (también para las subzonas)
         if tipo not in self.TIPOS_ZONA:
             print(f"Zona rechazada: el tipo '{tipo}' no existe (núcleo, amortiguamiento o uso múltiple)")
             return None
         zona = Zona(nombre, tipo)
-        self.zonas.append(zona)
-        print(f"Zona registrada: {nombre} ({tipo})")
+        if padre is None:
+            # Entrega 5: una zona sin padre es de primer nivel
+            self.zonas.append(zona)
+            print(f"Zona registrada: {nombre} ({tipo})")
+        else:
+            # Entrega 5: una subzona se cuelga de su zona
+            padre.agregar_subzona(zona)
+            print(f"Subzona registrada: {nombre} ({tipo}) dentro de {padre.nombre}")
         return zona
+
+    def contar_animales(self):
+        # Entrega 5: suma lo que devuelve cada zona de primer nivel
+        total = 0
+        for zona in self.zonas:
+            total += zona.contar_animales()
+        return total
+
+    def buscar_sector(self, nombre):
+        # Entrega 5: le pregunta a cada zona de primer nivel
+        for zona in self.zonas:
+            encontrada = zona.buscar_sector(nombre)
+            if encontrada is not None:
+                return encontrada
+        return None
 
     def registrar_guardarrecursos(self, codigo, nombre):
         # Artículo 7: sin un código válido no se registra nada a su nombre

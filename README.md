@@ -1,14 +1,13 @@
-# Guardianes del Petén – Entrega 4
+Nombre: Bryan Alexander Arita García
 
-**Nombre:** Bryan Alexander Arita García
-**Carné:** 202603057
-**Grupo:** 2
-**Fecha:** 4 de noviembre de 2026
+Carné: 202603057
 
-## Diagrama de clases
+Grupo: 2
+
+Fecha: 13 de noviembre de 2026
 
 ![Diagrama de clases](diagrama_clases.png)
 
-## Captura de la ejecución de main.py
+![Captura de main.py (1)](Captura_ejecucion.png)
 
-![Captura de main.py](Captura_ejecucion.png)
+![Captura de main.py (2)](Captura_ejecucion2.png)
