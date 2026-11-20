@@ -9,6 +9,8 @@ from lectura import Lectura
 from alerta import Alerta
 from guardarrecursos import Guardarrecursos
 from servicio_sms import ServicioSMS
+from cola_alertas import ColaAlertas
+from bitacora_patrulla import BitacoraPatrulla
 
 
 def nivel(alerta):
@@ -50,6 +52,8 @@ class SistemaMonitoreo:
         self.guardarrecursos = []
         self.guardarrecursos_de_turno = None
         self.servicio_sms = ServicioSMS()
+        self.cola_alertas = ColaAlertas()  # Entrega 6: las alertas por atender, en orden de llegada
+        self.bitacora = BitacoraPatrulla()  # Entrega 6: lo que hizo la patrulla
 
     # ------------------------------------------------------------------
     # Búsquedas: recorren las listas
@@ -105,7 +109,7 @@ class SistemaMonitoreo:
         return None
 
     # ------------------------------------------------------------------
-    # Validaciones de formato (reutilizadas por las guardas)
+    # Validaciones de formato
     # ------------------------------------------------------------------
     def codigo_animal_valido(self, codigo):
         # Artículo 1: 3 letras mayúsculas, un guion y 3 dígitos (ej. JAG-001)
@@ -197,6 +201,7 @@ class SistemaMonitoreo:
     def crear_alerta(self, tipo, prioridad, detalle, hora):
         alerta = Alerta(len(self.alertas) + 1, tipo, prioridad, detalle, hora)
         self.alertas.append(alerta)
+        self.cola_alertas.encolar(alerta)  # Entrega 6: además de guardarse, entra a la cola
         print(f"Alerta #{alerta.numero} creada ({tipo}, prioridad {prioridad}, {hora}): {detalle}")
         return alerta
 
@@ -217,9 +222,9 @@ class SistemaMonitoreo:
                 self.alertas[i] = self.alertas[menor]
                 self.alertas[menor] = temporal
 
-    # ------------------------------------------------------------------
-    # Casos de uso (siguen los diagramas de los anexos)
-    # ------------------------------------------------------------------
+    # ------------------------
+    # Casos de uso 
+    # ------------------------
     def registrar_animal(self, codigo, nombre, especie, en_peligro, dato_propio=None):
         # Anexo A. Artículo 1: formato correcto
         if not self.codigo_animal_valido(codigo):
@@ -346,6 +351,21 @@ class SistemaMonitoreo:
         alerta.atendida_por = codigo_guardarrecursos
         print(f"Alerta #{numero} atendida por {codigo_guardarrecursos}")
         return True
+
+    def atender_siguiente_alerta(self, codigo_guardarrecursos):
+        # Entrega 6. Artículo 7: con un código inválido no se saca nada de la cola
+        if not self.codigo_guardarrecursos_valido(codigo_guardarrecursos):
+            print(f"Atención rechazada: el código '{codigo_guardarrecursos}' debe ser como GR-07")
+            return None
+        if self.cola_alertas.esta_vacia():
+            print("No hay alertas por atender")
+            return None
+        # Sale la más antigua y se marca como atendida con lo que ya teníamos (artículo 8)
+        alerta = self.cola_alertas.atender()
+        if not self.atender_alerta(alerta.numero, codigo_guardarrecursos):
+            return None
+        self.bitacora.registrar(f"{codigo_guardarrecursos} atendió la alerta #{alerta.numero}: {alerta.detalle}")
+        return alerta
 
     def registrar_cambio_bateria(self, codigo_guardarrecursos, codigo_collar, nuevo_nivel):
         # Caso de uso escondido. Artículo 9: lo registra un guardarrecursos con su código

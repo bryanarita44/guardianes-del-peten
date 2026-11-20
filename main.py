@@ -1,5 +1,6 @@
 from animal import Animal
 from sistema import SistemaMonitoreo
+from bitacora_patrulla import BitacoraPatrulla
 
 sistema = SistemaMonitoreo()
 
@@ -173,6 +174,44 @@ no_existe = sistema.buscar_sector("Aguada Perdida")   # no existe
 print("Buscar Aguada Alta (nivel más profundo):", profundo.nombre, f"({profundo.tipo})")
 print("Buscar Mirador-Río Azul (primer nivel):", primer_nivel.nombre, f"({primer_nivel.tipo})")
 print("Buscar Aguada Perdida (no existe):", no_existe)
+
+print("\n=== COLA DE ALERTAS ===")
+# La caseta de Uaxactún empieza con un sistema nuevo, con la cola vacía
+caseta = SistemaMonitoreo()
+caseta.crear_alerta("batería baja", "media", "Collar COL-04 con 7 % de batería", "05:10")
+caseta.crear_alerta("acercamiento a comunidad", "alta", "Balam (JAG-001) en Uaxactún", "06:40")
+caseta.crear_alerta("batería baja", "media", "Collar COL-05 con 5 % de batería", "08:15")
+caseta.crear_alerta("acercamiento a comunidad", "alta", "Tziquin (TAP-001) en Uaxactún", "09:30")
+print("Alertas en la cola:", caseta.cola_alertas.tamanio())
+siguiente = caseta.cola_alertas.siguiente()
+print(f"La siguiente en atender: #{siguiente.numero} - {siguiente.detalle}")
+
+print("\n=== ATENDER ALERTAS EN ORDEN DE LLEGADA ===")
+primera = caseta.atender_siguiente_alerta("GR-07")
+print(f"Salió la alerta #{primera.numero} ({primera.hora})")
+segunda = caseta.atender_siguiente_alerta("GR-07")
+print(f"Salió la alerta #{segunda.numero} ({segunda.hora})")
+print("Alertas que quedan en la cola:", caseta.cola_alertas.tamanio())
+
+print("\n=== BITÁCORA DE PATRULLA ===")
+caseta.bitacora.registrar("Salí de la caseta hacia el Sector Aldea")
+caseta.bitacora.registrar("Revisé la aguada Los Patos")
+caseta.bitacora.registrar("Vi huellas de tapir cerca del río")
+caseta.bitacora.registrar("Anoté mal una hora de salida")
+print("Última anotación:", caseta.bitacora.ultima())
+deshecha = caseta.bitacora.deshacer()
+print("Se deshizo:", deshecha)
+print("Bitácora completa (de la más reciente a la más antigua):")
+caseta.bitacora.mostrar()
+bitacora_nueva = BitacoraPatrulla()
+print("Deshacer en una bitácora vacía:", bitacora_nueva.deshacer())
+
+print("\n=== VACIAR LA COLA ===")
+caseta.atender_siguiente_alerta("GR-07")
+caseta.atender_siguiente_alerta("GR-07")
+print("Alertas que quedan en la cola:", caseta.cola_alertas.tamanio())
+resultado = caseta.atender_siguiente_alerta("GR-07")  # la cola ya está vacía
+print("Resultado:", resultado)
 
 print("\n=== ANIMAL ABSTRACTO ===")
 print("Al intentar crear un Animal directo (debe dar TypeError):")

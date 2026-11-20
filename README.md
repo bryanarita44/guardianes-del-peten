@@ -4,7 +4,7 @@ Carné: 202603057
 
 Grupo: 2
 
-Fecha: 13 de noviembre de 2026
+Fecha: 19 de noviembre de 2026
 
 ![Diagrama de clases](diagrama_clases.png)
 
