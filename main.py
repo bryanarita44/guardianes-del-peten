@@ -2,6 +2,8 @@ from animal import Animal
 from sistema import SistemaMonitoreo
 from bitacora_patrulla import BitacoraPatrulla
 
+print("Guardianes del Petén — Bryan Alexander Arita García · G2")
+
 sistema = SistemaMonitoreo()
 
 print("=== ZONAS ===")
@@ -215,4 +217,7 @@ print("Resultado:", resultado)
 
 print("\n=== ANIMAL ABSTRACTO ===")
 print("Al intentar crear un Animal directo (debe dar TypeError):")
-Animal("ANI-001", "Animal a secas", False)
+try:
+    Animal("ANI-001", "Animal a secas", False)
+except TypeError as e:
+    print(f"Animal es abstracta, no se puede crear directo: {e}")
