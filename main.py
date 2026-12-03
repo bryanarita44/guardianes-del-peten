@@ -2,7 +2,7 @@ from animal import Animal
 from sistema import SistemaMonitoreo
 from bitacora_patrulla import BitacoraPatrulla
 
-print("Guardianes del Petén — Bryan Alexander Arita García · G2")
+print("Guardianes del Petén — Bryan Alexander Arita García · G2\n")
 
 sistema = SistemaMonitoreo()
 
